@@ -13,3 +13,9 @@
 # Operating-system metadata
 Thumbs.db
 desktop.ini
+
+# Installation and build output
+/public/
+/.phpunit.cache/
+.phpunit.result.cache
+.env
