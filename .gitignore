@@ -9,3 +9,7 @@
 
 # macOS
 .DS_Store
+
+# Operating-system metadata
+Thumbs.db
+desktop.ini
