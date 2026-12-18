@@ -1,9 +1,18 @@
 {
     "name": "clesson-de/silverstripe-developertools",
-    "description": "CMS developer tools with project versions, Composer packages, routes and a token-protected JSON endpoint.",
+    "description": "Developer tools for Silverstripe CMS: website monitoring, maintenance mode, frontend overlays, logs and project analysis in one admin area.",
     "type": "silverstripe-vendormodule",
+    "keywords": [
+        "silverstripe",
+        "cms",
+        "developer-tools",
+        "monitoring",
+        "maintenance-mode",
+        "composer",
+        "logs"
+    ],
+    "homepage": "https://github.com/clesson-de/silverstripe-developertools",
     "license": "BSD-3-Clause",
-    "keywords": ["silverstripe", "composer", "packages", "versions"],
     "authors": [
         {
             "name": "Kai Feldmaier",
@@ -11,6 +20,11 @@
             "homepage": "https://clesson.de"
         }
     ],
+    "support": {
+        "issues": "https://github.com/clesson-de/silverstripe-developertools/issues",
+        "source": "https://github.com/clesson-de/silverstripe-developertools",
+        "docs": "https://github.com/clesson-de/silverstripe-developertools/tree/main/docs"
+    },
     "require": {
         "php": "^8.5",
         "silverstripe/framework": "^6",
@@ -37,15 +51,18 @@
         }
     },
     "extra": {
-        "expose": ["client/admin/dist", "client/frontend/dist"]
+        "expose": [
+            "client/admin/dist",
+            "client/frontend/dist"
+        ]
     },
-    "prefer-stable": true,
-    "minimum-stability": "dev",
     "config": {
         "allow-plugins": {
             "composer/installers": true,
             "silverstripe/recipe-plugin": true,
             "silverstripe/vendor-plugin": true
         }
-    }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
 }
