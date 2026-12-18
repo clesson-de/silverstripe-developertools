@@ -30,17 +30,27 @@ class HealthReport
         'evidence', 'target', 'impact', 'remediation', 'limitations', 'reference',
     ];
 
+    /** Observed inside this installation. */
     public const SOURCE_LOCAL = 'local';
+    /** Observed through a network or DNS request. */
     public const SOURCE_EXTERNAL = 'external';
+    /** Assessed by a person. */
     public const SOURCE_MANUAL = 'manual';
 
+    /** The requirement is met. */
     public const STATE_PASSED = 'passed';
+    /** The requirement is violated. */
     public const STATE_PROBLEM = 'problem';
+    /** An improvement is advisable but not required. */
     public const STATE_RECOMMENDATION = 'recommendation';
+    /** The check does not apply to this installation. */
     public const STATE_NOT_APPLICABLE = 'not_applicable';
+    /** The check could not be carried out. */
     public const STATE_NOT_TESTABLE = 'not_testable';
+    /** The check itself failed. */
     public const STATE_FAILED = 'failed';
 
+    /** Accepted values of the state field. */
     private const STATES = [
         self::STATE_PASSED,
         self::STATE_PROBLEM,
@@ -49,8 +59,11 @@ class HealthReport
         self::STATE_NOT_TESTABLE,
         self::STATE_FAILED,
     ];
+    /** Accepted values of the source field. */
     private const SOURCES = [self::SOURCE_LOCAL, self::SOURCE_EXTERNAL, self::SOURCE_MANUAL];
+    /** Accepted values of the severity field. */
     private const SEVERITIES = ['none', 'low', 'medium', 'high', 'critical'];
+    /** Accepted values of the priority field. */
     private const PRIORITIES = ['low', 'medium', 'high', 'critical'];
 
     /** Rejects malformed results and duplicate IDs; order does not matter. */

@@ -17,6 +17,7 @@ use SilverStripe\Control\Email\Email;
  */
 class MailDnsHealthCheck implements HealthCheck
 {
+    /** Checks SPF and DMARC for every configured sender domain. */
     public function run(float $deadline): array
     {
         $domains = $this->senderDomains();

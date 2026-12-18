@@ -67,9 +67,9 @@ class AnalysisPdfRendererTest extends SapphireTest
         ]);
 
         self::assertStringContainsString('Summary: ERROR 1 | WARNING 1 | UNKNOWN 0 | OK 1', $pdf);
-        self::assertStringContainsString('Risk points: 7/15 (health 53%)', $pdf);
+        self::assertStringContainsString('Risk points: 7/15 \(health 53%\)', $pdf);
         self::assertStringContainsString('Legend: ERROR=5, WARNING=2, UNKNOWN=1, OK=0', $pdf);
-        self::assertStringContainsString('Top risks (ERROR/WARNING):', $pdf);
+        self::assertStringContainsString('Top risks \(ERROR/WARNING\):', $pdf);
         self::assertStringContainsString('[ERROR] Live mode', $pdf);
         self::assertStringContainsString('[WARNING] Default admin credentials', $pdf);
         self::assertStringContainsString('Status', $pdf);
@@ -96,16 +96,28 @@ class AnalysisPdfRendererTest extends SapphireTest
             'checked_at' => '2026-11-24T11:30:00Z',
         ]]);
 
-        self::assertStringContainsString('Top risks (ERROR/WARNING):', $pdf);
-        self::assertStringContainsString('Risk points: 0/5 (health 100%)', $pdf);
+        self::assertStringContainsString('Top risks \(ERROR/WARNING\):', $pdf);
+        self::assertStringContainsString('Risk points: 0/5 \(health 100%\)', $pdf);
         self::assertStringContainsString('Legend: ERROR=5, WARNING=2, UNKNOWN=1, OK=0', $pdf);
         self::assertStringContainsString('- None', $pdf);
     }
+
+    /** Accents and umlauts are written in the WinAnsi encoding of the font instead of as question marks. */
+    public function testRenderKeepsAccentedCharacters(): void
+    {
+        $pdf = AnalysisPdfRenderer::create()->render('Prüfung', '<p>État: 5 € (日)</p>');
+
+        self::assertStringContainsString('/Encoding /WinAnsiEncoding', $pdf);
+        self::assertStringContainsString('(Pr\\374fung) Tj', $pdf);
+        self::assertStringContainsString('(\\311tat: 5 \\200 \\(?\\)) Tj', $pdf);
+    }
+
+    /** Long lines without spaces are never cut within a multibyte character. */
+    public function testRenderWrapsMultibyteLines(): void
+    {
+        $pdf = AnalysisPdfRenderer::create()->render('Report', '<p>a' . str_repeat('ü', 100) . '</p>');
+
+        self::assertStringContainsString('(a' . str_repeat('\\374', 87) . ') Tj', $pdf);
+        self::assertStringContainsString('(' . str_repeat('\\374', 13) . ') Tj', $pdf);
+    }
 }
-
-
-
-
-
-
-

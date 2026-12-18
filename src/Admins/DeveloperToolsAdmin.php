@@ -28,6 +28,7 @@ use SilverStripe\Security\Permission;
 use SilverStripe\Security\Security;
 use SilverStripe\Model\ArrayData;
 use SilverStripe\ORM\FieldType\DBField;
+use SilverStripe\i18n\i18n;
 
 /**
  * Administrator-only singleton editor and dashboard content endpoint.
@@ -77,9 +78,13 @@ class DeveloperToolsAdmin extends SingleRecordAdmin
         'resetLogContent',
     ];
 
+    /** Session key of the stored analysis reports. */
     private const ANALYSIS_SESSION_KEY = 'developer-tools.analysis.latest';
+    /** Number of reports kept per session; older ones are dropped. */
     private const ANALYSIS_MAX_SNAPSHOTS = 10;
+    /** Session key of the started analysis runs and their progress. */
     private const ANALYSIS_RUNS_SESSION_KEY = 'developer-tools.analysis.runs';
+    /** Number of runs kept per session; older ones are dropped. */
     private const ANALYSIS_MAX_RUNS = 25;
 
     /**
@@ -205,12 +210,17 @@ class DeveloperToolsAdmin extends SingleRecordAdmin
             return HTTPResponse::create('', 404)->addHeader('Cache-Control', 'private, no-store');
         }
         $title = _t(__CLASS__ . '.ANALYSIS_PRINT_TITLE', 'System health report');
-        $html = sprintf(
-            '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>%s</title></head><body>%s</body></html>',
+        // Render again, because the CMS language may have changed since the analysis
+        $html = isset($cached['report']) && is_array($cached['report'])
+            ? HealthReportRenderer::create()->render($cached['report'])
+            : (string) $cached['html'];
+        $document = sprintf(
+            '<!doctype html><html lang="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>%s</title></head><body>%s</body></html>',
+            htmlspecialchars(i18n::convert_rfc1766(i18n::get_locale()), ENT_QUOTES, 'UTF-8'),
             htmlspecialchars($title, ENT_QUOTES, 'UTF-8'),
-            (string) $cached['html']
+            $html
         );
-        return HTTPResponse::create($html)
+        return HTTPResponse::create($document)
             ->addHeader('Content-Type', 'text/html; charset=utf-8')
             ->addHeader('Cache-Control', 'private, no-store');
     }
@@ -434,6 +444,7 @@ class DeveloperToolsAdmin extends SingleRecordAdmin
         $session->set(self::ANALYSIS_RUNS_SESSION_KEY, $cache);
     }
 
+    /** Adds LIVE or DEV to the database version, because both environments often differ. */
     private function withEnvironmentHint(string $databaseVersion): string
     {
         return sprintf('%s (%s)', $databaseVersion, Director::isLive() ? 'LIVE' : 'DEV');

@@ -19,6 +19,7 @@ use SilverStripe\Control\Director;
  */
 class ExternalTransportHealthCheck implements HealthCheck
 {
+    /** Checks certificate, security headers and cookies of the public base URL; without a usable URL the result is "not testable". */
     public function run(float $deadline): array
     {
         $target = $this->targetURL();
@@ -50,6 +51,7 @@ class ExternalTransportHealthCheck implements HealthCheck
         return array_merge($rows, ExternalSecurityHeaderCheck::singleton()->check($target, $deadline));
     }
 
+    /** Returns the HTTPS address of this website, or null if no host is known. */
     private function targetURL(): ?string
     {
         $base = trim((string) Director::absoluteBaseURL());

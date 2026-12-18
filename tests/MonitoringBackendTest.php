@@ -104,6 +104,7 @@ class MonitoringBackendTest extends SapphireTest
     /** Covers baseline, stable ordering, changed data, reverting and failure isolation. */
     public function testInventoryLifecycleAndTimestamps(): void
     {
+        $this->requireMySQL();
         $website = $this->website();
         $inventory = MonitoringInventoryTest::inventory();
         $this->respondWith($inventory);
@@ -124,6 +125,7 @@ class MonitoringBackendTest extends SapphireTest
     /** Changing health outcomes and timestamps records attempts, never inventory snapshots. */
     public function testHealthHistoryIsIndependentOfInventory(): void
     {
+        $this->requireMySQL();
         $website = $this->website();
         $inventory = MonitoringInventoryTest::inventory();
         $this->respondWith($inventory);
@@ -145,6 +147,7 @@ class MonitoringBackendTest extends SapphireTest
     /** A reflected credential in health data is never saved, including failed attempts. */
     public function testHealthCredentialRejection(): void
     {
+        $this->requireMySQL();
         $website = $this->website();
         $this->respondWith([
             'schema_version' => 2, 'inventory' => MonitoringInventoryTest::inventory(),
@@ -160,6 +163,7 @@ class MonitoringBackendTest extends SapphireTest
     /** Redirect warnings survive failed API requests and never alter inventory equality. */
     public function testIndependentRedirectHistory(): void
     {
+        $this->requireMySQL();
         $website = $this->website();
         $this->respondWith(MonitoringInventoryTest::inventory());
         $first = MonitoringCheckService::create()->check($website);
@@ -182,6 +186,7 @@ class MonitoringBackendTest extends SapphireTest
     /** Remote producers cannot impersonate the independently observed redirect check. */
     public function testReservedCentralIDIsRejected(): void
     {
+        $this->requireMySQL();
         $this->respondWith([
             'schema_version' => 2, 'inventory' => MonitoringInventoryTest::inventory(),
             'health_checks' => [HealthReport::create()->result(MonitoringRedirectCheck::ID, 'Spoofed', 'ok', 'Fake')],
@@ -230,6 +235,7 @@ class MonitoringBackendTest extends SapphireTest
     /** Malformed, unknown-key and reflected-credential inventories never create snapshots. */
     public function testRejectedInventoryAndUnexpectedRollback(): void
     {
+        $this->requireMySQL();
         $website = $this->website();
         $this->respondWith(['secret' => self::TOKEN]);
         self::assertSame(MonitoringStatus::FAILED, MonitoringCheckService::create()->check($website)->Status);
@@ -280,22 +286,30 @@ class MonitoringBackendTest extends SapphireTest
     }
 
     /** Write-only form replacement, encryption at rest, uniqueness and access restrictions. */
-    public function testWebsiteConfigurationAndHistoryPermissions(): void
+    public function testWebsiteConfiguration(): void
     {
         $website = $this->website();
         $this->assertCredentialPersistence($website);
         $this->assertWebsiteValidation();
-        $this->respondWith(MonitoringInventoryTest::inventory());
-        $check = MonitoringCheckService::create()->check($website);
-        $this->assertHistoryProtection($check);
         Security::setCurrentUser(null);
         self::assertFalse($website->canView());
         self::assertFalse($website->canEdit());
         self::assertFalse($website->canCreate());
-        self::assertFalse($check->canView());
-        self::assertFalse($check->Snapshot()->canView());
         $this->expectException(LogicException::class);
         MonitoringCheckService::create()->check($website);
+    }
+
+    /** Recorded checks and snapshots are immutable and hidden from other users. */
+    public function testHistoryPermissions(): void
+    {
+        $this->requireMySQL();
+        $website = $this->website();
+        $this->respondWith(MonitoringInventoryTest::inventory());
+        $check = MonitoringCheckService::create()->check($website);
+        $this->assertHistoryProtection($check);
+        Security::setCurrentUser(null);
+        self::assertFalse($check->canView());
+        self::assertFalse($check->Snapshot()->canView());
     }
 
     /** Null replacements through every setter path retain the persisted credential. */
@@ -386,6 +400,7 @@ class MonitoringBackendTest extends SapphireTest
     /** Ignores stale in-memory credentials and inventory pointers. */
     public function testFreshLockedStateAndScheduledFailuresContinue(): void
     {
+        $this->requireMySQL();
         $stale = $this->website();
         $current = MonitoredWebsite::get()->byID($stale->ID);
         $current->setReplacementToken('synthetic-current-credential');
@@ -434,6 +449,7 @@ class MonitoringBackendTest extends SapphireTest
     /** A second database session cannot check the same site while its request is in flight. */
     public function testDatabaseRowLockSpansRequestAndReleasesAfterCommit(): void
     {
+        $this->requireMySQL();
         $website = $this->website();
         $unrelated = $this->website('https://unrelated.org');
         $config = DB::getConfig(DB::CONN_PRIMARY);
@@ -470,9 +486,8 @@ class MonitoringBackendTest extends SapphireTest
     }
 
     /** An unsupported driver is rejected before any request or inventory mutation. */
-    public function testUnsupportedDriverAndAmbientTransaction(): void
+    public function testUnsupportedDriverIsRejected(): void
     {
-        $website = $this->website();
         $connection = DB::get_conn(DB::CONN_PRIMARY);
         DB::set_conn(new NullDatabase(), DB::CONN_PRIMARY);
         try {
@@ -483,12 +498,13 @@ class MonitoringBackendTest extends SapphireTest
         } finally {
             DB::set_conn($connection, DB::CONN_PRIMARY);
         }
-        $this->assertAmbientTransactionRejected($website);
     }
 
     /** A nested pseudo-commit cannot trigger provider refresh before real persistence. */
-    private function assertAmbientTransactionRejected(MonitoredWebsite $website): void
+    public function testAmbientTransactionIsRejected(): void
     {
+        $this->requireMySQL();
+        $website = $this->website();
         $connection = DB::get_conn();
         $connection->transactionStart();
         try {
@@ -516,6 +532,14 @@ class MonitoringBackendTest extends SapphireTest
         $this->logInWithPermission('CMS_ACCESS_LeftAndMain');
         Config::modify()->set(MonitoringCheckTask::class, 'cli_user_email', Security::getCurrentUser()->Email);
         self::assertSame(Command::FAILURE, $task->run(new ArrayInput([]), $output));
+    }
+
+    /** Checks use InnoDB row locks and information_schema, which SQLite does not have. */
+    private function requireMySQL(): void
+    {
+        if (!DB::get_conn() instanceof MySQLDatabase) {
+            $this->markTestSkipped('Monitoring checks need MySQL/MariaDB with InnoDB row locks.');
+        }
     }
 
     /** Supplies a saved site without contacting its hostname. */

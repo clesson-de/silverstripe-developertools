@@ -10,15 +10,28 @@ use SilverStripe\Core\Config\Configurable;
 use SilverStripe\Core\Injector\Injectable;
 use UnexpectedValueException;
 
+/**
+ * Reads and empties log files of one directory; paths, links and other file types are rejected.
+ *
+ * @package Clesson\Silverstripe\DeveloperTools
+ * @subpackage Services
+ */
 class ProjectLogReader
 {
     use Configurable;
     use Injectable;
 
+    /** Maximum number of bytes shown; only the end of larger files is read. */
     private const MAX_BYTES = 1048576;
 
+    /**
+     * Log directory of the project; empty means "logs" in the project root.
+     *
+     * @config
+     */
     private static string $directory = '';
 
+    /** Returns the real path of the log directory or throws if it is unavailable. */
     private function directory(): string
     {
         $directory = static::config()->get('directory') ?: BASE_PATH . '/logs';
@@ -82,6 +95,7 @@ class ProjectLogReader
         }
     }
 
+    /** Empties a log file without deleting it; returns false if the file does not exist. */
     public function clear(string $name): bool
     {
         $path = $this->path($name);
@@ -109,6 +123,7 @@ class ProjectLogReader
         }
     }
 
+    /** Resolves a file name to a path and rejects everything except regular .log files in the log directory. */
     private function path(string $name): ?string
     {
         if ($name === '' || basename($name) !== $name || str_contains($name, '\\')

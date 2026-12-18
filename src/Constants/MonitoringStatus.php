@@ -32,6 +32,6 @@ final class MonitoringStatus
     /** Resolves a stored outcome without inventing a successful default. */
     public static function label(mixed $value): string
     {
-        return self::options()[$value] ?? (string) $value;
+        return self::options()[(string) $value] ?? (string) $value;
     }
 }

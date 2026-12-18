@@ -18,6 +18,7 @@ use Clesson\Silverstripe\DeveloperTools\Services\VersionSupportCheck;
  */
 class VersionSupportHealthCheck implements HealthCheck
 {
+    /** Compares PHP, Silverstripe and the database server with their official support periods. */
     public function run(float $deadline): array
     {
         $report = HealthReport::singleton();

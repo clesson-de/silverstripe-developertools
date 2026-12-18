@@ -10,13 +10,13 @@
                         <td>
                             $message.XML
                             <br><small>$checked_at.XML</small>
-                            <br><small><strong>$category.XML</strong> | $source.XML | $state_label.XML | severity: $severity_label.XML | priority: $priority_label.XML</small>
-                            <% if $target %><br><small>Target: $target.XML</small><% end_if %>
-                            <% if $evidence %><br><small>Evidence: $evidence.XML</small><% end_if %>
-                            <% if $impact %><br><small>Impact: $impact.XML</small><% end_if %>
-                            <% if $remediation %><br><small>Remediation: $remediation.XML</small><% end_if %>
-                            <% if $limitations %><br><small>Limitations: $limitations.XML</small><% end_if %>
-                            <% if $reference %><br><small>Reference: $reference.XML</small><% end_if %>
+                            <br><small><strong>$category.XML</strong> | $source.XML | $state_label.XML | <%t Clesson\Silverstripe\DeveloperTools\Services\HealthReportRenderer.SEVERITY 'severity:' %> $severity_label.XML | <%t Clesson\Silverstripe\DeveloperTools\Services\HealthReportRenderer.PRIORITY 'priority:' %> $priority_label.XML</small>
+                            <% if $target %><br><small><%t Clesson\Silverstripe\DeveloperTools\Services\HealthReportRenderer.TARGET 'Target:' %> $target.XML</small><% end_if %>
+                            <% if $evidence %><br><small><%t Clesson\Silverstripe\DeveloperTools\Services\HealthReportRenderer.EVIDENCE 'Evidence:' %> $evidence.XML</small><% end_if %>
+                            <% if $impact %><br><small><%t Clesson\Silverstripe\DeveloperTools\Services\HealthReportRenderer.IMPACT 'Impact:' %> $impact.XML</small><% end_if %>
+                            <% if $remediation %><br><small><%t Clesson\Silverstripe\DeveloperTools\Services\HealthReportRenderer.REMEDIATION 'Remediation:' %> $remediation.XML</small><% end_if %>
+                            <% if $limitations %><br><small><%t Clesson\Silverstripe\DeveloperTools\Services\HealthReportRenderer.LIMITATIONS 'Limitations:' %> $limitations.XML</small><% end_if %>
+                            <% if $reference %><br><small><%t Clesson\Silverstripe\DeveloperTools\Services\HealthReportRenderer.REFERENCE 'Reference:' %> $reference.XML</small><% end_if %>
                         </td>
                     </tr>
                 <% end_loop %>

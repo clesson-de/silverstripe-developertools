@@ -20,11 +20,16 @@ class ExternalSecurityHeaderCheck
 {
     use Injectable;
 
+    /** Stable ID of the security header result. */
     public const ID_HEADERS = 'external.security_headers';
+    /** Stable ID of the session cookie result. */
     public const ID_COOKIES = 'external.session_cookies';
 
+    /** Maximum connection time in seconds. */
     private const CONNECT_TIMEOUT = 3;
+    /** Maximum total request time in seconds. */
     private const TIMEOUT = 5;
+    /** Maximum size of the response headers that is read. */
     private const MAX_HEADER_BYTES = 32768;
 
     /** @return list<array<string, string>> */
@@ -75,6 +80,7 @@ class ExternalSecurityHeaderCheck
         return ['headers' => $result['headers'], 'cookies' => $result['cookies']];
     }
 
+    /** Builds the cURL options: HTTPS only, no redirects, pinned to the validated address. */
     protected function options(string $url, string $host, int $port, string $address, int $timeout): array
     {
         $destination = str_contains($address, ':') ? '[' . $address . ']' : $address;
@@ -251,6 +257,7 @@ class ExternalSecurityHeaderCheck
         ]);
     }
 
+    /** Creates the result for destinations whose headers could not be read. */
     private function notTestable(string $evidence): array
     {
         return HealthReport::singleton()->result(

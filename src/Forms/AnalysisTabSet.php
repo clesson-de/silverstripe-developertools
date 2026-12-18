@@ -67,7 +67,7 @@ class AnalysisTabSet
         ));
         $admin = DeveloperToolsAdmin::singleton();
         $tab->push(LiteralField::create('SystemHealthWidget', sprintf(
-            '<section class="developer-tools-analysis" data-analysis data-analysis-run-url="%s" data-analysis-execute-url="%s" data-analysis-status-url="%s" data-analysis-report-url="%s" data-analysis-print-url="%s" data-analysis-loading="%s" data-analysis-failure="%s">'
+            '<section class="developer-tools-analysis" data-analysis data-analysis-run-url="%s" data-analysis-execute-url="%s" data-analysis-status-url="%s" data-analysis-report-url="%s" data-analysis-print-url="%s" data-analysis-loading="%s" data-analysis-failure="%s" data-analysis-timeout="%s">'
             . '<h3>%s</h3>'
             . '<div class="developer-tools-analysis__actions">'
             . '<button type="button" class="btn btn-primary" data-analysis-run>%s</button>'
@@ -86,6 +86,7 @@ class AnalysisTabSet
             htmlspecialchars($admin->Link('analysisPdf'), ENT_QUOTES, 'UTF-8'),
             htmlspecialchars(_t(__CLASS__ . '.ANALYSIS_LOADING', 'Analysis is running...'), ENT_QUOTES, 'UTF-8'),
             htmlspecialchars(_t(__CLASS__ . '.ANALYSIS_FAILURE', 'Analysis failed. Please retry.'), ENT_QUOTES, 'UTF-8'),
+            htmlspecialchars(_t(__CLASS__ . '.ANALYSIS_TIMEOUT', 'Timeout'), ENT_QUOTES, 'UTF-8'),
             htmlspecialchars(_t(__CLASS__ . '.ANALYSIS_TITLE', 'System health analysis'), ENT_QUOTES, 'UTF-8'),
             htmlspecialchars(_t(__CLASS__ . '.ANALYSIS_RUN', 'Start analysis'), ENT_QUOTES, 'UTF-8'),
             htmlspecialchars(_t(__CLASS__ . '.ANALYSIS_PRINT', 'Print report'), ENT_QUOTES, 'UTF-8')
@@ -93,6 +94,7 @@ class AnalysisTabSet
         return $tab;
     }
 
+    /** Adds LIVE or DEV to the database version, because both environments often differ. */
     private function withEnvironmentHint(string $databaseVersion): string
     {
         return sprintf('%s (%s)', $databaseVersion, Director::isLive() ? 'LIVE' : 'DEV');

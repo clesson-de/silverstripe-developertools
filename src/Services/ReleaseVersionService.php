@@ -50,7 +50,7 @@ class ReleaseVersionService
                 'Latest' => $metadata['version'] ?? '', 'Status' => $status,
                 'Label' => Status::label($status), 'Source' => $metadata['source'] ?? '',
                 'CheckedAt' => isset($metadata['checked_at']) ? gmdate('Y-m-d H:i:s', $metadata['checked_at']) . ' UTC' : '',
-                'Error' => $metadata['error'] ?? '',
+                'Error' => HealthReportTranslator::singleton()->translate((string) ($metadata['error'] ?? '')),
             ]);
         }
         return $rows;

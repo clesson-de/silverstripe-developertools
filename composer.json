@@ -27,6 +27,7 @@
     },
     "require": {
         "php": "^8.5",
+        "ext-curl": "*",
         "silverstripe/framework": "^6",
         "silverstripe/admin": "^3",
         "silverstripe/cms": "^6",
@@ -40,14 +41,30 @@
         "guzzlehttp/guzzle": "^7",
         "composer/semver": "^3",
         "psr/simple-cache": "^3",
-        "ext-curl": "*"
+        "psr/http-message": "^2",
+        "psr/log": "^3",
+        "symfony/console": "^7"
     },
     "require-dev": {
-        "clesson-de/silverstripe-codeguard": "*"
+        "clesson-de/silverstripe-codeguard": "^0.0.3",
+        "clesson-de/silverstripe-developertools-test-project": "^1",
+        "phpunit/phpunit": "^11",
+        "silverstripe/sqlite3": "^4"
     },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "tests/stubs/project"
+        }
+    ],
     "autoload": {
         "psr-4": {
             "Clesson\\Silverstripe\\DeveloperTools\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Clesson\\Silverstripe\\DeveloperTools\\Tests\\": "tests/"
         }
     },
     "extra": {

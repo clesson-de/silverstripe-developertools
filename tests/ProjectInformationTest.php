@@ -137,7 +137,7 @@ class ProjectInformationTest extends FunctionalTest
     public function testBackendUsesTheSameInformation(): void
     {
         Environment::setEnv(ProjectInformationController::TOKEN_ENV, '');
-        $this->mockInformationService(true);
+        $this->mockInformationService(true, healthCalled: false);
         $admin = DeveloperToolsAdmin::create();
         $fields = DeveloperToolsConfig::create()->getCMSFields();
         foreach (self::INFORMATION as $key => $value) {
@@ -154,11 +154,13 @@ class ProjectInformationTest extends FunctionalTest
 
     /**
      * Injects version data and verifies that rejected requests never collect it.
+     *
+     * The health checks run with the version data, except in the CMS, where they only start on demand.
      */
-    private function mockInformationService(bool $called, bool $packagesCalled = false): void
+    private function mockInformationService(bool $called, bool $packagesCalled = false, ?bool $healthCalled = null): void
     {
         $health = $this->createMock(HealthCheckService::class);
-        $health->expects($called ? $this->once() : $this->never())->method('collect')->willReturn([]);
+        $health->expects($healthCalled ?? $called ? $this->once() : $this->never())->method('collect')->willReturn([]);
         Injector::inst()->registerService($health, HealthCheckService::class);
         $service = $this->createMock(ProjectInformationService::class);
         $service->expects($called ? $this->once() : $this->never())

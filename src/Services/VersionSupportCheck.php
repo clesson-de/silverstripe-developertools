@@ -21,7 +21,9 @@ class VersionSupportCheck
 {
     use Injectable;
 
+    /** Cache time in seconds for lifecycle data. */
     private const SUCCESS_TTL = 21600;
+    /** Cache time in seconds after a failed lookup, so it is retried soon. */
     private const FAILURE_TTL = 3600;
 
     /**
@@ -180,6 +182,7 @@ class VersionSupportCheck
         return [null, $error !== '' ? $error : 'No matching lifecycle cycle found.'];
     }
 
+    /** Returns the release cycle of a version: the major version for Silverstripe, otherwise major.minor. */
     private function cycleOf(string $version, string $key): string
     {
         $parts = explode('.', $version);
@@ -189,6 +192,7 @@ class VersionSupportCheck
         return isset($parts[1]) ? $parts[0] . '.' . $parts[1] : $version;
     }
 
+    /** Extracts the comparable version number, or null for unknown formats. */
     private function comparable(string $version, string $key): ?string
     {
         if (in_array($key, ['mysql', 'mariadb'], true)) {
@@ -230,6 +234,7 @@ class VersionSupportCheck
         ];
     }
 
+    /** Returns the cache shared with the release lookups. */
     private function cache(): CacheInterface
     {
         return Injector::inst()->get(CacheInterface::class . '.DeveloperToolsReleases');

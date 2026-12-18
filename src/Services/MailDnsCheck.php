@@ -176,7 +176,7 @@ class MailDnsCheck
                 ]
                 ),
                 $this->spfIssue($domain, 'lookup_budget', HealthStatus::WARNING, 'SPF lookup complexity appears high.',
-                    sprintf('Heuristic DNS-triggering mechanism count is %d (>10).', $lookupHint),
+                    sprintf('Heuristic DNS-triggering mechanism count is %d (more than 10).', $lookupHint),
                     'Reduce DNS-triggering mechanisms and verify recursive SPF evaluation paths.'),
             ];
         }
@@ -357,6 +357,7 @@ class MailDnsCheck
         return $result;
     }
 
+    /** Counts the SPF mechanisms that cause DNS lookups; RFC 7208 allows ten. */
     private function spfLookupHint(string $record): int
     {
         preg_match_all('/(?:^|\s)(?:include:|a(?::|\s|$)|mx(?::|\s|$)|ptr(?::|\s|$)|exists:|redirect=)/i', strtolower($record), $matches);
@@ -395,6 +396,7 @@ class MailDnsCheck
         return ['issues' => array_values(array_unique($issues)), 'includes' => $includes, 'redirects' => $redirects];
     }
 
+    /** Returns the value of a DMARC tag such as "p", or an empty string. */
     private function dmarcTag(string $record, string $tag): string
     {
         foreach (explode(';', $record) as $part) {
@@ -406,11 +408,13 @@ class MailDnsCheck
         return '';
     }
 
+    /** Builds a stable result ID per domain without exposing the domain itself. */
     private function id(string $prefix, string $domain): string
     {
         return $prefix . substr(hash('sha256', strtolower($domain)), 0, 12);
     }
 
+    /** Creates a detail result for one finding in the SPF record. */
     private function spfIssue(
         string $domain,
         string $type,
@@ -438,6 +442,7 @@ class MailDnsCheck
         );
     }
 
+    /** Creates a detail result for one finding in the DMARC record. */
     private function dmarcIssue(
         string $domain,
         string $type,
@@ -465,6 +470,7 @@ class MailDnsCheck
         );
     }
 
+    /** Creates a result with the metadata shared by all mail DNS outcomes. */
     private function result(string $id, string $title, string $status, string $message, array $meta): array
     {
         return HealthReport::singleton()->result($id, $title, $status, $message, $meta + [

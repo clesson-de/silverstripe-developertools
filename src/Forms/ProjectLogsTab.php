@@ -11,8 +11,15 @@ use SilverStripe\Forms\LiteralField;
 use SilverStripe\Forms\Tab;
 use SilverStripe\Model\ArrayData;
 
+/**
+ * Builds the CMS tab that shows and resets the project's log files.
+ *
+ * @package Clesson\Silverstripe\DeveloperTools
+ * @subpackage Forms
+ */
 class ProjectLogsTab
 {
+    /** Returns the tab with the file list, or with an error message if the log directory is unavailable. */
     public function build(): Tab
     {
         $files = [];

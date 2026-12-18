@@ -8,6 +8,9 @@ use Clesson\Silverstripe\DeveloperTools\Constants\HealthStatus;
 
 /**
  * Renders immutable analysis snapshots into a simple, dependency-free PDF.
+ *
+ * @package Clesson\Silverstripe\DeveloperTools
+ * @subpackage Services
  */
 class AnalysisPdfRenderer
 {
@@ -27,15 +30,17 @@ class AnalysisPdfRenderer
         HealthStatus::OK => 0,
     ];
 
+    /** Returns a new renderer; it needs no configuration or dependencies. */
     public static function create(): self
     {
         return new self();
     }
 
+    /** Creates a PDF from HTML; only the text and its line breaks are kept. */
     public function render(string $title, string $html, string $generatedAt = ''): string
     {
         $header = $generatedAt !== ''
-            ? sprintf("%s\nGenerated at: %s", $title, $generatedAt)
+            ? $title . "\n" . $this->generatedAt($generatedAt)
             : $title;
         $text = $this->normalizeText($header . "\n\n" . $this->htmlToText($html));
         $lines = explode("\n", $text);
@@ -53,7 +58,7 @@ class AnalysisPdfRenderer
         $objects[1] = '<< /Type /Catalog /Pages 2 0 R >>';
 
         $fontObjectId = 3;
-        $objects[$fontObjectId] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>';
+        $objects[$fontObjectId] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
 
         $pageObjectIds = [];
         $objectId = 4;
@@ -116,9 +121,13 @@ class AnalysisPdfRenderer
         $lines = [];
         $lines[] = $title;
         if ($generatedAt !== '') {
-            $lines[] = sprintf('Generated at: %s', $generatedAt);
+            $lines[] = $this->generatedAt($generatedAt);
         }
-        $lines[] = sprintf('Risk points: %d/%d (health %d%%)', $riskPoints, $maxRiskPoints, $healthPercent);
+        $lines[] = _t(
+            __CLASS__ . '.RISK_POINTS',
+            'Risk points: {points}/{maximum} (health {percent}%)',
+            ['points' => $riskPoints, 'maximum' => $maxRiskPoints, 'percent' => $healthPercent]
+        );
         $legendTemplate = _t(
             __CLASS__ . '.LEGEND',
             'Legend: ERROR={error}, WARNING={warning}, UNKNOWN={unknown}, OK={ok}'
@@ -129,39 +138,53 @@ class AnalysisPdfRenderer
             '{unknown}' => (string) self::STATUS_RISK_POINTS[HealthStatus::UNKNOWN],
             '{ok}' => (string) self::STATUS_RISK_POINTS[HealthStatus::OK],
         ]);
-        $lines[] = sprintf(
-            'Summary: ERROR %d | WARNING %d | UNKNOWN %d | OK %d',
-            $counts[HealthStatus::ERROR],
-            $counts[HealthStatus::WARNING],
-            $counts[HealthStatus::UNKNOWN],
-            $counts[HealthStatus::OK]
+        $lines[] = _t(
+            __CLASS__ . '.SUMMARY',
+            'Summary: ERROR {error} | WARNING {warning} | UNKNOWN {unknown} | OK {ok}',
+            [
+                'error' => $counts[HealthStatus::ERROR],
+                'warning' => $counts[HealthStatus::WARNING],
+                'unknown' => $counts[HealthStatus::UNKNOWN],
+                'ok' => $counts[HealthStatus::OK],
+            ]
         );
         $lines[] = '';
-        $lines[] = 'Top risks (ERROR/WARNING):';
+        $lines[] = _t(__CLASS__ . '.TOP_RISKS', 'Top risks (ERROR/WARNING):');
         $risks = array_values(array_filter($normalized, static function (array $row): bool {
             return $row['status'] === HealthStatus::ERROR || $row['status'] === HealthStatus::WARNING;
         }));
         if ($risks === []) {
-            $lines[] = '- None';
+            $lines[] = '- ' . _t(__CLASS__ . '.NO_RISKS', 'None');
         } else {
             foreach (array_slice($risks, 0, 10) as $risk) {
-                $label = strtoupper((string) HealthStatus::label((string) $risk['status']));
+                $label = mb_strtoupper((string) HealthStatus::label((string) $risk['status']));
                 $lines[] = sprintf('- [%s] %s', $label, (string) $risk['title']);
             }
         }
         $lines[] = '';
-        $lines[] = 'Status     | Check';
+        $lines[] = sprintf(
+            '%-10s | %s',
+            _t(__CLASS__ . '.COLUMN_STATUS', 'Status'),
+            _t(__CLASS__ . '.COLUMN_CHECK', 'Check')
+        );
         $lines[] = '-----------+--------------------------------------------------------------';
         foreach ($normalized as $row) {
-            $label = strtoupper((string) HealthStatus::label((string) $row['status']));
+            $label = mb_strtoupper((string) HealthStatus::label((string) $row['status']));
             $lines[] = sprintf('%-10s | %s', $label, (string) $row['title']);
-            $lines[] = sprintf('           | %s', (string) $row['message']);
+            $lines[] = sprintf('           | %s', HealthReportTranslator::singleton()->translate((string) $row['message']));
             $lines[] = sprintf('           | %s', (string) $row['checked_at']);
             $lines[] = '';
         }
         return $this->render($title, nl2br(implode("\n", $lines)), $generatedAt);
     }
 
+    /** Returns the line with the creation time of the report. */
+    private function generatedAt(string $date): string
+    {
+        return _t(__CLASS__ . '.GENERATED_AT', 'Generated at: {date}', ['date' => $date]);
+    }
+
+    /** Reduces HTML to plain text with one line per block element. */
     private function htmlToText(string $html): string
     {
         $withBreaks = preg_replace('/<(br|\\/p|\\/li|\\/h[1-6]|\\/tr)>/i', "\n", $html) ?? $html;
@@ -170,6 +193,7 @@ class AnalysisPdfRenderer
         return $decoded;
     }
 
+    /** Collapses repeated spaces and blank lines. */
     private function normalizeText(string $text): string
     {
         $normalized = preg_replace('/\R/u', "\n", $text) ?? $text;
@@ -178,6 +202,11 @@ class AnalysisPdfRenderer
         return trim($normalized);
     }
 
+    /**
+     * Builds the drawing commands of one page including its page number.
+     *
+     * @param array<int, string> $lines
+     */
     private function pageContent(array $lines, int $pageNumber, int $totalPages): string
     {
         $content = [
@@ -197,7 +226,11 @@ class AnalysisPdfRenderer
         $content[] = 'BT';
         $content[] = '/F1 9 Tf';
         $content[] = '50 24 Td';
-        $content[] = sprintf('(%s) Tj', $this->escapePdfText(sprintf('Page %d of %d', $pageNumber, $totalPages)));
+        $content[] = sprintf('(%s) Tj', $this->escapePdfText(_t(
+            __CLASS__ . '.PAGE',
+            'Page {number} of {total}',
+            ['number' => $pageNumber, 'total' => $totalPages]
+        )));
         $content[] = 'ET';
         return implode("\n", $content) . "\n";
     }
@@ -212,19 +245,20 @@ class AnalysisPdfRenderer
                 $wrapped[] = '';
                 continue;
             }
-            while (strlen($clean) > $maxLength) {
-                $breakAt = strrpos(substr($clean, 0, $maxLength + 1), ' ');
+            while (mb_strlen($clean) > $maxLength) {
+                $breakAt = mb_strrpos(mb_substr($clean, 0, $maxLength + 1), ' ');
                 if ($breakAt === false || $breakAt < (int) ($maxLength * 0.6)) {
                     $breakAt = $maxLength;
                 }
-                $wrapped[] = rtrim(substr($clean, 0, $breakAt));
-                $clean = ltrim(substr($clean, $breakAt));
+                $wrapped[] = rtrim(mb_substr($clean, 0, $breakAt));
+                $clean = ltrim(mb_substr($clean, $breakAt));
             }
             $wrapped[] = $clean;
         }
         return $wrapped;
     }
 
+    /** Wraps drawing commands in a PDF stream object with its length in bytes. */
     private function contentStreamObject(string $stream): string
     {
         return sprintf("<< /Length %d >>\nstream\n%sendstream", strlen($stream), $stream);
@@ -257,22 +291,19 @@ class AnalysisPdfRenderer
         return $pdf;
     }
 
+    /**
+     * Encodes text for a PDF string in the WinAnsi encoding of the font, so accents and umlauts stay readable.
+     * Characters that the encoding does not know become "?".
+     */
     private function escapePdfText(string $value): string
     {
-        $ascii = preg_replace('/[^\x20-\x7E]/', '?', $value) ?? '';
-        $ascii = str_replace(["\\r", "\\n"], [' ', ' '], $ascii);
-        $ascii = str_replace('\\', '\\\\', $ascii);
-        $ascii = str_replace('(', '\\(', $ascii);
-        $ascii = str_replace(')', '\\)', $ascii);
-        return $ascii;
+        $encoded = mb_convert_encoding($value, 'Windows-1252', 'UTF-8');
+        $encoded = preg_replace('/[\x00-\x1F\x7F]/', '?', $encoded) ?? '';
+        $escaped = str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $encoded);
+        return preg_replace_callback(
+            '/[\x80-\xFF]/',
+            static fn(array $match): string => sprintf('\\%03o', ord($match[0])),
+            $escaped
+        ) ?? '';
     }
 }
-
-
-
-
-
-
-
-
-

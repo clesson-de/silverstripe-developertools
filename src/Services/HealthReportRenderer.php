@@ -21,15 +21,16 @@ class HealthReportRenderer
     /** Renders plain validated data without running checks or source lookups. */
     public function render(array $report): string
     {
+        $translator = HealthReportTranslator::singleton();
         $rows = [];
         foreach (HealthReport::singleton()->normalize($report, true) as $row) {
             $detail = str_contains((string) $row['id'], '.issue.');
             $group = $detail ? explode('.issue.', (string) $row['id'], 2)[0] : (string) $row['id'];
-            $rows[] = $row + [
+            $rows[] = ['source' => $translator->sourceLabel($row['source'])] + $translator->translateRow($row) + [
                 'label' => HealthStatus::label($row['status']),
-                'state_label' => strtoupper(str_replace('_', ' ', $row['state'] ?? '')),
-                'severity_label' => strtoupper((string) ($row['severity'] ?? '')),
-                'priority_label' => strtoupper((string) ($row['priority'] ?? '')),
+                'state_label' => mb_strtoupper($translator->stateLabel($row['state'])),
+                'severity_label' => mb_strtoupper($translator->levelLabel($row['severity'])),
+                'priority_label' => mb_strtoupper($translator->levelLabel($row['priority'])),
                 'is_detail' => $detail,
                 'row_class' => $detail ? 'monitoring-health__row monitoring-health__row--detail' : 'monitoring-health__row',
                 'group_key' => preg_replace('/[^a-z0-9_.-]/i', '', $group) ?? '',

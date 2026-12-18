@@ -20,10 +20,14 @@ class ExternalCertificateCheck
 {
     use Injectable;
 
+    /** Stable ID of this check in health reports. */
     public const ID = 'external.tls_certificate';
+    /** Maximum connection time in seconds. */
     private const CONNECT_TIMEOUT = 5;
+    /** Remaining days below which a valid certificate causes a warning. */
     private const EXPIRY_WARNING_DAYS = 15;
 
+    /** Assesses trust and expiry of the certificate without exceeding the deadline. */
     public function check(string $baseURL, float $deadline): array
     {
         if (microtime(true) >= $deadline) {
@@ -166,11 +170,13 @@ class ExternalCertificateCheck
         return ['certificate' => $cert, 'chain_count' => is_array($chain) ? count($chain) : 0];
     }
 
+    /** Current timestamp; can be overridden to simulate expiry dates. */
     protected function now(): int
     {
         return time();
     }
 
+    /** Creates a result with the metadata shared by all outcomes of this check. */
     private function result(string $status, string $message, array $meta = []): array
     {
         return HealthReport::singleton()->result(

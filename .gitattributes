@@ -6,5 +6,6 @@
 /package.json export-ignore
 /package-lock.json export-ignore
 /rollup.config.mjs export-ignore
+/phpunit.xml.dist export-ignore
 /.gitattributes export-ignore
 /.gitignore export-ignore

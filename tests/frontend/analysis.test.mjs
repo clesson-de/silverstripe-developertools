@@ -94,9 +94,22 @@ test('analysis start button disables during load and can start a new run after c
   dom.window.close();
 });
 
-
-
-
-
-
-
+test('a failed analysis shows only the texts supplied by the page', async () => {
+  const dom = new JSDOM(`<form>
+    <input name="SecurityID" value="csrf-token">
+    <div data-analysis data-analysis-run-url="/run" data-analysis-loading="Analyse läuft" data-analysis-failure="Analyse fehlgeschlagen">
+      <button type="button" data-analysis-run>Start</button>
+      <span data-analysis-status></span>
+    </div>
+  </form>`, { runScripts: 'outside-only', url: 'https://example.test/' });
+  dom.window.fetch = async () => { await settle(); return { ok: false, status: 500 }; };
+  dom.window.eval(readFileSync('client/admin/dist/bundle.js', 'utf8'));
+  await settle();
+  const button = dom.window.document.querySelector('[data-analysis-run]');
+  const status = dom.window.document.querySelector('[data-analysis-status]');
+  button.click();
+  assert.equal(status.textContent, 'Analyse läuft');
+  await waitFor(() => button.disabled === false);
+  assert.equal(status.textContent, 'Analyse fehlgeschlagen (HTTP 500)');
+  dom.window.close();
+});

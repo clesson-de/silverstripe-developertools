@@ -87,6 +87,6 @@ final class ToastField
     /** Resolves a field label. */
     public static function label(mixed $value): string
     {
-        return self::options()[$value] ?? (string) $value;
+        return self::options()[(string) $value] ?? (string) $value;
     }
 }

@@ -105,6 +105,7 @@ class ProjectLogsTest extends FunctionalTest
 
     public function testResetRequiresAdministratorAndCsrfAndClearsFile(): void
     {
+        SecurityToken::enable(); // FunctionalTest switches the CSRF protection off.
         $url = DeveloperToolsAdmin::singleton()->Link('resetLogContent');
         self::assertNotSame(204, $this->post($url, ['file' => 'application.log'])->getStatusCode());
         $this->logInWithPermission('ADMIN');

@@ -68,7 +68,7 @@
         const progress = Number.isInteger(payload.progress) ? payload.progress : 0;
         if (payload.status === 'queued' || payload.status === 'running') {
           analysisStatus(widget, `${loading} ${progress}%`);
-          if (attempt >= maxAttempts) throw new Error('Timeout');
+          if (attempt >= maxAttempts) throw new Error(widget.dataset.analysisTimeout || '');
           return new Promise((resolve) => setTimeout(resolve, waitMs)).then(() => request(attempt + 1));
         }
         if (payload.status === 'failed') {
@@ -108,8 +108,8 @@
     const widget = run.closest('[data-analysis]');
     const token = run.closest('form')?.querySelector('[name="SecurityID"]');
     if (!widget || run.disabled || !token?.value || !widget.dataset.analysisRunUrl) return;
-    const loading = widget.dataset.analysisLoading || 'Loading...';
-    const failure = widget.dataset.analysisFailure || 'Request failed.';
+    const loading = widget.dataset.analysisLoading || '';
+    const failure = widget.dataset.analysisFailure || '';
     analysisBusy(widget, true);
     analysisResultId(widget, '');
     analysisStatus(widget, loading);
@@ -239,10 +239,10 @@
         headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
       }).then((response) => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        showToast('success', viewer.dataset.logResetSuccess || 'Done.');
+        showToast('success', viewer.dataset.logResetSuccess || '');
         return reloadFrame(frame, frame?.getAttribute('src'));
       }).catch((error) => {
-        showToast('error', `${viewer.dataset.logResetError || 'Request failed.'} (${error.message})`);
+        showToast('error', `${viewer.dataset.logResetError || ''} (${error.message})`);
       }).finally(() => {
         reset.disabled = false;
       });
