@@ -7,6 +7,7 @@ namespace Clesson\Silverstripe\DeveloperTools\Forms;
 use Clesson\Silverstripe\DeveloperTools\Admins\DeveloperToolsAdmin;
 use Clesson\Silverstripe\DeveloperTools\Constants\ProjectInformationField;
 use Clesson\Silverstripe\DeveloperTools\Helpers\ComposerLockReader;
+use Clesson\Silverstripe\DeveloperTools\Helpers\MailRedirect;
 use Clesson\Silverstripe\DeveloperTools\Helpers\RoutesReader;
 use Clesson\Silverstripe\DeveloperTools\Services\ProjectInformationService;
 use SilverStripe\Control\Director;
@@ -65,6 +66,12 @@ class AnalysisTabSet
             _t(__CLASS__ . '.ENVIRONMENT', 'Environment'),
             Director::isLive() ? 'LIVE' : 'DEV'
         ));
+        $mailRecipients = MailRedirect::recipients();
+        if ($mailRecipients !== null) {
+            /** @var ReadonlyField $mailRedirectField */
+            $mailRedirectField = ReadonlyField::create('mail_redirect', MailRedirect::label(), $mailRecipients);
+            $tab->push($mailRedirectField);
+        }
         $admin = DeveloperToolsAdmin::singleton();
         $tab->push(LiteralField::create('SystemHealthWidget', sprintf(
             '<section class="developer-tools-analysis" data-analysis data-analysis-run-url="%s" data-analysis-execute-url="%s" data-analysis-status-url="%s" data-analysis-report-url="%s" data-analysis-print-url="%s" data-analysis-loading="%s" data-analysis-failure="%s" data-analysis-timeout="%s">'

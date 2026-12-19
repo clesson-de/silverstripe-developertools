@@ -129,6 +129,9 @@ Other API clients must read versions/packages from `inventory` now.
 Built-in checks:
 
 - Live mode: warns for dev/test installations; this is expected locally.
+- E-mail redirect: warns when a dev/test installation does not redirect all e-mails
+  (`SS_SEND_ALL_EMAILS_TO` or `Email.send_all_emails_to`). The address itself is not
+  part of the report. Local mail catchers such as Mailpit are not detected.
 - HTTPS: observes the current web request, not a full TLS audit. CLI execution
   reports not assessable. Reverse proxy forwarding must be configured correctly.
 - Webroot separation: checks the configured local public directory and the

@@ -6,6 +6,7 @@ namespace Clesson\Silverstripe\DeveloperTools\Admins;
 
 use Clesson\Silverstripe\DeveloperTools\Constants\ProjectInformationField;
 use Clesson\Silverstripe\DeveloperTools\Constants\MonitoringStatus;
+use Clesson\Silverstripe\DeveloperTools\Helpers\MailRedirect;
 use Clesson\Silverstripe\DeveloperTools\Models\DeveloperToolsConfig;
 use Clesson\Silverstripe\DeveloperTools\Models\MonitoredWebsite;
 use Clesson\Silverstripe\DeveloperTools\Services\MonitoringCheckService;
@@ -174,6 +175,10 @@ class DeveloperToolsAdmin extends SingleRecordAdmin
             'Label' => _t(__CLASS__ . '.ENVIRONMENT', 'Environment'),
             'Value' => Director::isLive() ? 'LIVE' : 'DEV',
         ];
+        $mailRecipients = MailRedirect::recipients();
+        if ($mailRecipients !== null) {
+            $rows[] = ['Label' => MailRedirect::label(), 'Value' => $mailRecipients];
+        }
         $html = ArrayData::create(['Rows' => $rows])->renderWith(
             'Clesson/Silverstripe/DeveloperTools/ProjectInformationPanel'
         );

@@ -66,6 +66,11 @@ Open **Developer Tools** in the CMS menu (`ADMIN` permission required):
 5. **Offline mode**
 6. **Analysis**
 
+If Silverstripe redirects all outgoing e-mails (`SS_SEND_ALL_EMAILS_TO` or
+`Email.send_all_emails_to`), the dashboard panel **Project Information** and the
+tab **Analysis → Project Information** show the receiving address below the
+environment. Without a redirect the line is hidden.
+
 The Logs tab lists regular `.log` files directly inside `<project>/logs` (not
 subdirectories or symlinks). A selected file is shown as plain text with at most
 the last 1 MiB; a notice marks truncated content. Automatic refresh is opt-in and

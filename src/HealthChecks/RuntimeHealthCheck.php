@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Clesson\Silverstripe\DeveloperTools\HealthChecks;
 
 use Clesson\Silverstripe\DeveloperTools\Constants\HealthStatus as S;
+use Clesson\Silverstripe\DeveloperTools\Helpers\MailRedirect;
 use Clesson\Silverstripe\DeveloperTools\Services\HealthReport;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\Environment;
@@ -35,6 +36,7 @@ class RuntimeHealthCheck implements HealthCheck
                 ]),
             $this->transport(),
             $this->defaultAdmin(),
+            $this->mailRedirect(),
         ];
     }
 
@@ -84,5 +86,42 @@ class RuntimeHealthCheck implements HealthCheck
                 'priority' => $risky ? 'high' : 'low',
             ]
         );
+    }
+
+    /** Warns when a development or review website can send e-mails to real recipients. */
+    private function mailRedirect(): array
+    {
+        $live = Director::isLive();
+        $risky = !$live && !MailRedirect::isActive();
+        return HealthReport::singleton()->result(
+            'runtime.mail_redirect',
+            _t(__CLASS__ . '.MAIL_REDIRECT', 'E-mail redirect outside live mode'),
+            $risky ? S::WARNING : S::OK,
+            $this->mailRedirectMessage($live, $risky),
+            [
+                'category' => 'security.runtime',
+                'source' => HealthReport::SOURCE_LOCAL,
+                'target' => 'Environment variable SS_SEND_ALL_EMAILS_TO',
+                'evidence' => $live ? 'Director::isLive() returned true.' : ($risky
+                    ? 'No valid redirect address for all e-mails is configured.'
+                    : 'A redirect address for all e-mails is configured.'),
+                'impact' => 'Tests can send e-mails to real customers.',
+                'remediation' => 'Set SS_SEND_ALL_EMAILS_TO to your own e-mail address.',
+                'limitations' => 'Checks the Silverstripe configuration only; local mail catchers such as Mailpit are not detected.',
+                ...($live ? ['state' => HealthReport::STATE_NOT_APPLICABLE] : []),
+                ...($risky ? ['severity' => 'high', 'priority' => 'high'] : []),
+            ]
+        );
+    }
+
+    /** Explains the result without revealing the redirect address to the monitoring API. */
+    private function mailRedirectMessage(bool $live, bool $risky): string
+    {
+        if ($live) {
+            return _t(__CLASS__ . '.MAIL_REDIRECT_LIVE', 'Not required in live mode.');
+        }
+        return $risky
+            ? _t(__CLASS__ . '.MAIL_REDIRECT_WARNING', 'This website is not in live mode, but e-mails are sent to their real recipients. Redirect all e-mails to your own address.')
+            : _t(__CLASS__ . '.MAIL_REDIRECT_OK', 'All e-mails are redirected to a configured address.');
     }
 }

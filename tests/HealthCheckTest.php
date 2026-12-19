@@ -430,7 +430,7 @@ class HealthCheckTest extends SapphireTest
             $rows = array_column($results, null, 'id');
             self::assertSame('unknown', $rows['runtime.https']['status']);
             self::assertSame('ok', $rows['runtime.default_admin']['status']);
-            self::assertCount(3, $rows);
+            self::assertCount(4, $rows);
         } finally {
             Environment::setEnv('SS_DEFAULT_ADMIN_USERNAME', $previousUser);
             Environment::setEnv('SS_DEFAULT_ADMIN_PASSWORD', $previousPass);
