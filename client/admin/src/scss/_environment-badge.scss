@@ -1,0 +1,37 @@
+// Badge before the website name in the CMS menu header. The icon is an inline SVG because
+// the CMS icon font has no letters and one pseudo-element can only use one font.
+@mixin badge($label, $background, $color, $icon) {
+  .cms-menu .cms-sitename {
+    &::before {
+      flex: none;
+      margin-left: 0.75rem;
+      padding: 0.2rem 0.4rem 0.2rem 1.35rem;
+      border-radius: 4px;
+      background: $background $icon 0.35rem center / 0.8rem no-repeat;
+      color: $color;
+      content: $label;
+      font-size: 0.75rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .cms-sitename__title {
+      margin-right: 0.75rem;
+      margin-left: 0.5rem;
+    }
+  }
+
+  // The collapsed menu is only 60px wide: the badge moves below the CMS logo and loses its icon.
+  .cms-menu.collapsed .cms-sitename {
+    flex-direction: column;
+
+    &::before {
+      order: 1;
+      margin-left: 0;
+      padding: 0.05rem 0.3rem;
+      background-image: none;
+    }
+
+    .cms-sitename__link { height: 32px; }
+  }
+}

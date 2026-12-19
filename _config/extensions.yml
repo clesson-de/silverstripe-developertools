@@ -1,0 +1,6 @@
+---
+Name: developertools-extensions
+---
+SilverStripe\Admin\LeftAndMain:
+  extensions:
+    - Clesson\Silverstripe\DeveloperTools\Extensions\EnvironmentBadgeExtension

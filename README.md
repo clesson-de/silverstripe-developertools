@@ -71,6 +71,9 @@ If Silverstripe redirects all outgoing e-mails (`SS_SEND_ALL_EMAILS_TO` or
 tab **Analysis → Project Information** show the receiving address below the
 environment. Without a redirect the line is hidden.
 
+A badge before the website name at the top left of the CMS shows the environment:
+`DEV` (yellow) or `LIVE` (green). Everything except `live` counts as `DEV`.
+
 The Logs tab lists regular `.log` files directly inside `<project>/logs` (not
 subdirectories or symlinks). A selected file is shown as plain text with at most
 the last 1 MiB; a notice marks truncated content. Automatic refresh is opt-in and

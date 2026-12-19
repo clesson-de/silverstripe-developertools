@@ -5,10 +5,10 @@
     "test": "node --test tests/frontend/*.test.mjs",
     "test:layout": "node --test tests/browser/*.test.mjs",
     "build:js": "rollup -c",
-    "build:css": "sass client/admin/src/scss/main.scss:client/admin/dist/bundle.css client/frontend/src/toasts.scss:client/frontend/dist/toasts.css --no-source-map",
+    "build:css": "sass client/admin/src/scss/main.scss:client/admin/dist/bundle.css client/admin/src/scss/environment-dev.scss:client/admin/dist/environment-dev.css client/admin/src/scss/environment-live.scss:client/admin/dist/environment-live.css client/frontend/src/toasts.scss:client/frontend/dist/toasts.css --no-source-map",
     "build": "npm run build:js && npm run build:css",
     "watch:js": "rollup -c --watch",
-    "watch:css": "sass --watch client/admin/src/scss/main.scss:client/admin/dist/bundle.css client/frontend/src/toasts.scss:client/frontend/dist/toasts.css --no-source-map"
+    "watch:css": "sass --watch client/admin/src/scss/main.scss:client/admin/dist/bundle.css client/admin/src/scss/environment-dev.scss:client/admin/dist/environment-dev.css client/admin/src/scss/environment-live.scss:client/admin/dist/environment-live.css client/frontend/src/toasts.scss:client/frontend/dist/toasts.css --no-source-map"
   },
   "devDependencies": {
     "jsdom": "^26.0.0",

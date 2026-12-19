@@ -1,0 +1,29 @@
+.cms-menu .cms-sitename::before {
+  flex: none;
+  margin-left: 0.75rem;
+  padding: 0.2rem 0.4rem 0.2rem 1.35rem;
+  border-radius: 4px;
+  background: #c0dd97 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23173404' stroke-width='2.5'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cellipse cx='12' cy='12' rx='4' ry='10'/%3E%3Cpath d='M2 12h20'/%3E%3C/svg%3E") 0.35rem center/0.8rem no-repeat;
+  color: #173404;
+  content: "LIVE";
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.cms-menu .cms-sitename .cms-sitename__title {
+  margin-right: 0.75rem;
+  margin-left: 0.5rem;
+}
+
+.cms-menu.collapsed .cms-sitename {
+  flex-direction: column;
+}
+.cms-menu.collapsed .cms-sitename::before {
+  order: 1;
+  margin-left: 0;
+  padding: 0.05rem 0.3rem;
+  background-image: none;
+}
+.cms-menu.collapsed .cms-sitename .cms-sitename__link {
+  height: 32px;
+}
