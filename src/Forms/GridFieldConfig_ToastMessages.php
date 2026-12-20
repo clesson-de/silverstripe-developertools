@@ -13,12 +13,12 @@ use Clesson\Silverstripe\DeveloperTools\Forms\GridField\GridFieldAction_ToggleAc
 use Clesson\Silverstripe\DeveloperTools\Models\ToastMessage;
 use Clesson\Silverstripe\Forms\GridField\GridFieldRecordDates;
 use Clesson\Silverstripe\Forms\GridField\GridFieldSearch;
+use Clesson\Silverstripe\Forms\GridField\GridFieldTabLoader;
 use Clesson\Silverstripe\Forms\GridField\GridFieldToolbar;
 use SilverStripe\Forms\GridField\GridFieldAddNewButton;
 use SilverStripe\Forms\GridField\GridFieldFilterHeader;
 use SilverStripe\Forms\GridField\GridFieldConfig_RecordEditor;
 use SilverStripe\Forms\GridField\GridFieldDataColumns;
-use SilverStripe\Forms\GridField\GridFieldLazyLoader;
 use SilverStripe\Forms\GridField\GridFieldEditButton;
 use SilverStripe\Forms\GridField\GridFieldSortableHeader;
 use SilverStripe\ORM\FieldType\DBField;
@@ -38,7 +38,7 @@ class GridFieldConfig_ToastMessages extends GridFieldConfig_RecordEditor
         parent::__construct(20);
         $this->removeComponentsByType(GridFieldFilterHeader::class);
         $this->addToolbar();
-        $this->addComponent(GridFieldLazyLoader::create());
+        $this->addComponent(GridFieldTabLoader::create());
         $this->addComponent(GridFieldRecordDates::create(), GridFieldEditButton::class);
         $this->addComponent(GridFieldAction_ToggleActive::create(GridFieldRecordDates::COLUMN, true), GridFieldEditButton::class);
         $this->getComponentByType(GridFieldDataColumns::class)->setDisplayFields($this->columns());

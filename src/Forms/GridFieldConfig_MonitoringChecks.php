@@ -8,6 +8,7 @@ use Clesson\Silverstripe\DeveloperTools\Constants\MonitoringField as F;
 use Clesson\Silverstripe\DeveloperTools\Constants\MonitoringStatus;
 use Clesson\Silverstripe\DeveloperTools\Constants\HealthStatus;
 use Clesson\Silverstripe\DeveloperTools\Models\MonitoringCheck;
+use Clesson\Silverstripe\Forms\GridField\GridFieldTabLoader;
 use SilverStripe\Forms\GridField\GridFieldConfig_RecordViewer;
 use SilverStripe\Forms\GridField\GridFieldDataColumns;
 
@@ -23,6 +24,7 @@ class GridFieldConfig_MonitoringChecks extends GridFieldConfig_RecordViewer
     public function __construct()
     {
         parent::__construct(20);
+        $this->addComponent(GridFieldTabLoader::create());
         $this->getComponentByType(GridFieldDataColumns::class)->setFieldFormatting([
             F::STATUS => static fn($value) => MonitoringStatus::label($value),
             F::ERROR_MESSAGE => static fn($value) => MonitoringCheck::errorLabel((string) $value),

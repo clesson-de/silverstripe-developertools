@@ -10,6 +10,7 @@ use Clesson\Silverstripe\Forms\GridField\GridFieldSearch;
 use Clesson\Silverstripe\Forms\GridField\GridFieldToolbar;
 use Clesson\Silverstripe\DeveloperTools\Models\MonitoredWebsite;
 use Clesson\Silverstripe\DeveloperTools\Forms\GridField\GridFieldAction_ToggleActive;
+use Clesson\Silverstripe\Forms\GridField\GridFieldTabLoader;
 use SilverStripe\Forms\GridField\GridFieldConfig_RecordEditor;
 use SilverStripe\Forms\GridField\GridFieldDataColumns;
 use SilverStripe\Forms\GridField\GridFieldDeleteAction;
@@ -32,6 +33,7 @@ class GridFieldConfig_WebsitesInConfiguration extends GridFieldConfig_RecordEdit
         $this->removeComponentsByType(GridFieldDeleteAction::class);
         $this->removeComponentsByType(GridFieldFilterHeader::class);
         $this->addToolbar();
+        $this->addComponent(GridFieldTabLoader::create());
         $columns = [];
         foreach (['Name', 'BaseURL', 'FirstCheckedAt', 'LastCheckedAt', 'LastSuccessfulCheckAt'] as $field) {
             $columns[$field] = [
