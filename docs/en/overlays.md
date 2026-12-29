@@ -159,7 +159,7 @@ compatibility; the display-name change does not rename existing data.
 The module ships compiled files in `client/frontend/dist` and `client/admin/dist`.
 These generated files are part of the repository and must be committed.
 
-Use Node.js 22 from `.nvmrc` (`nvm use`), then run:
+Use Node.js 22 (22.13 or later) from `.nvmrc` (`nvm use`), then run:
 
 ```bash
 npm install

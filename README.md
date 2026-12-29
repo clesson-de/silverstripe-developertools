@@ -93,7 +93,8 @@ composer vendor-expose
 Compiled frontend/admin assets are intentionally versioned in this repository
 and must not be ignored by Git.
 Before handover or release, rebuild and commit all changed files in
-`client/admin/dist` and `client/frontend/dist`.
+`client/admin/dist` and `client/frontend/dist`. Use Node.js 22.13 or later within
+version 22 (`.nvmrc`), or Node.js 24.
 
 ```bash
 npm install
